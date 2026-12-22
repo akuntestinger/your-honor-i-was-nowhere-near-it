@@ -19,6 +19,8 @@ def main():
     with open(os.path.join(here, "image_data.txt"), "r", encoding="ascii") as f:
         encoded = "".join(f.read().split())
     image = base64.b85decode(encoded.encode("ascii"))
+    if not image.startswith(b"\xff\xd8") or len(image) > 1048576:
+        raise ValueError("decoded picture is not a JPEG within the 1 MiB gate")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.png")
